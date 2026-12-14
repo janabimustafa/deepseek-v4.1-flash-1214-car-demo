@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070708">
+<title>Vesper GT — One line, horizon to horizon</title>
+<meta name="description" content="Vesper GT. An electric grand tourer drawn from one line. Step into the showroom, take the driver's seat and drive.">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" tabindex="-1" aria-label="Real-time 3D view of the Vesper GT">Vesper GT: a real-time 3D car. Your browser needs WebGL 2 and JavaScript to show it.</canvas>
+  <div class="stage-vignette" aria-hidden="true"></div>
+
+  <div id="ui">
+    <header id="topbar" class="topbar">
+      <button class="brand" data-action="about" aria-label="About the Vesper GT and studio credits">
+        <span class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 256 256" fill="none"><circle cx="128" cy="128" r="112" stroke="currentColor" stroke-width="3"/><path d="M76 82 L128 176 L180 82" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 150 H220" stroke="currentColor" stroke-width="2.5"/></svg>
+        </span>
+        <span class="brand-word">VESPER</span>
+        <span class="brand-sub">GT</span>
+      </button>
+      <div class="chapter" aria-live="polite">
+        <span id="chapterNum" class="chapter-num">01</span>
+        <span class="chapter-line" aria-hidden="true"></span>
+        <span id="chapterLabel" class="chapter-label">Showroom</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" data-action="reset" aria-label="Reset view" title="Reset view (C)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 1 2.2 5.3"/><path d="M4.2 20.2v-4h4"/><circle cx="12" cy="12" r="2.2"/></svg>
+        </button>
+        <button class="icon-btn" data-action="help" aria-label="Controls and help" title="Controls (?)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.2a2.7 2.7 0 1 1 4.2 2.3c-.9.6-1.6 1.1-1.6 2.2"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button class="icon-btn" id="muteBtn" data-action="mute" aria-label="Sound on. Mute audio" aria-pressed="false" title="Sound">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3L11.5 6v12L7 14.5H4z"/><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="hero" class="hero" aria-label="Introduction">
+      <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Vesper Automobili · Limited Series</div>
+      <h1>One line,<br><em>horizon to horizon.</em></h1>
+      <p class="hero-sub">An electric grand tourer for long distances and quiet arrivals. Dual motors, 640 kW, 640 km of range. Ninety-nine cars.</p>
+      <dl class="hero-specs">
+        <div><dt>Power</dt><dd>640 <small>kW</small></dd></div>
+        <div><dt>0–100 km/h</dt><dd>2.9 <small>s</small></dd></div>
+        <div><dt>Range</dt><dd>640 <small>km</small></dd></div>
+      </dl>
+      <div class="hero-cta">
+        <button class="btn btn-primary" data-action="enter">
+          <span>Step inside</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+        <button class="btn btn-ghost" data-action="about">The car</button>
+      </div>
+      <div class="hero-foot">Drag to orbit · Scroll to zoom</div>
+    </section>
+
+    <aside id="paintRail" class="rail paint-rail" aria-label="Paint finish">
+      <div class="rail-label">Paint</div>
+      <div class="paint-list">
+        <button class="swatch" style="--swatch:#0e3a6b" data-action="paint:blu" aria-label="Blu Abisso" aria-pressed="true" title="Blu Abisso"></button>
+        <button class="swatch" style="--swatch:#0d0e11" data-action="paint:nero" aria-label="Nero Eclissi" aria-pressed="false" title="Nero Eclissi"></button>
+        <button class="swatch" style="--swatch:#b8bdc4" data-action="paint:argento" aria-label="Argento Lunare" aria-pressed="false" title="Argento Lunare"></button>
+        <button class="swatch" style="--swatch:#eee9de" data-action="paint:bianco" aria-label="Bianco Gesso" aria-pressed="false" title="Bianco Gesso"></button>
+      </div>
+      <div class="paint-name" id="paintName">Blu Abisso</div>
+    </aside>
+
+    <aside id="viewRail" class="rail view-rail" aria-label="Showroom camera">
+      <div class="rail-label">View</div>
+      <button class="view-chip is-active" data-action="view:hero" data-view="hero">Front ¾</button>
+      <button class="view-chip" data-action="view:side" data-view="side">Profile</button>
+      <button class="view-chip" data-action="view:rear" data-view="rear">Rear ¾</button>
+      <button class="view-chip" data-action="view:front" data-view="front">Nose</button>
+    </aside>
+
+    <section id="cockpitCard" class="cockpit-card" aria-label="Cockpit">
+      <div class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span>Cockpit · Sabbia</div>
+      <h2>The seat is yours.</h2>
+      <p>Drag to look around. Click a bronze-lit control on the console or steering wheel, or use the deck below.</p>
+      <div class="cc-status" aria-live="polite"><span id="ccPower">Awake</span><span>·</span><span id="ccMode">Comfort</span><span>·</span><span id="ccLights">Lights on</span></div>
+    </section>
+
+    <section id="hud" class="hud" aria-label="Driving information">
+      <div class="hud-top"><span class="hud-mode" id="hudMode">COMFORT</span><span class="hud-route">Coastal Route · SS1</span></div>
+      <div class="hud-speed"><span id="hudSpeed">0</span><small>km/h</small><span class="hud-gear" id="hudGear">P</span></div>
+      <div class="hud-bar"><span class="hud-bar-label" id="hudBarLabel">READY</span><div class="hud-bar-track"><span id="hudBarFill"></span></div></div>
+      <div class="hud-meta"><span id="hudState">Parked</span><span id="hudRange">488 km · 76%</span></div>
+      <div class="hud-keys"><kbd>W</kbd><kbd>S</kbd> throttle / brake <span class="dot">·</span> <kbd>A</kbd><kbd>D</kbd> steer <span class="dot">·</span> <kbd>Space</kbd> handbrake</div>
+    </section>
+
+    <div id="drivePad" class="drive-pad" aria-label="Touch driving controls">
+      <button class="pad-btn pad-steer" data-drive="left" aria-label="Steer left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="pad-btn pad-throttle" data-drive="throttle" aria-label="Accelerate"><span>Drive</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button class="pad-btn pad-brake" data-drive="brake" aria-label="Brake or reverse"><span>Brake</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+      <button class="pad-btn pad-steer" data-drive="right" aria-label="Steer right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="pad-btn pad-hb" data-drive="handbrake" aria-label="Handbrake">Hold</button>
+    </div>
+    <div id="hint" class="hint"></div>
+    <div id="deck" class="deck" role="toolbar" aria-label="Car controls"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="tooltip" class="tooltip" role="tooltip"></div>
+    <div id="fade" class="fade" aria-hidden="true"></div>
+
+    <div id="helpModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+      <div class="modal-backdrop" data-action="closeModal"></div>
+      <div class="modal-card">
+        <button class="modal-close" data-action="closeModal" aria-label="Close controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="eyebrow"><span class="eyebrow-line"></span>Controls</div>
+        <h2 id="helpTitle">Every control, one card.</h2>
+        <div class="help-grid">
+          <div class="help-col">
+            <h3>Showroom</h3>
+            <ul class="key-list">
+              <li><span>Orbit the car</span><span><kbd>Drag</kbd></span></li>
+              <li><span>Zoom</span><span><kbd>Scroll</kbd></span></li>
+              <li><span>Open / close door</span><span><kbd>Door</kbd></span></li>
+              <li><span>Step inside</span><span><kbd>E</kbd></span></li>
+              <li><span>Paint · Turntable</span><span><kbd>Rail</kbd> <kbd>T</kbd></span></li>
+              <li><span>Camera presets</span><span><kbd>1</kbd>–<kbd>4</kbd></span></li>
+              <li><span>Reset view</span><span><kbd>C</kbd></span></li>
+            </ul>
+          </div>
+          <div class="help-col">
+            <h3>Cockpit</h3>
+            <ul class="key-list">
+              <li><span>Look around</span><span><kbd>Drag</kbd></span></li>
+              <li><span>Press a physical switch</span><span><kbd>Click</kbd></span></li>
+              <li><span>Wake / sleep the car</span><span><kbd>P</kbd></span></li>
+              <li><span>Change drive mode</span><span><kbd>M</kbd></span></li>
+              <li><span>Lights · Hazard</span><span><kbd>L</kbd> <kbd>H</kbd></span></li>
+              <li><span>Touchscreen tabs</span><span><kbd>Click</kbd> <kbd>1</kbd>–<kbd>4</kbd></span></li>
+              <li><span>Step out</span><span><kbd>E</kbd></span></li>
+            </ul>
+          </div>
+          <div class="help-col">
+            <h3>Driving</h3>
+            <ul class="key-list">
+              <li><span>Throttle</span><span><kbd>W</kbd> / <kbd>↑</kbd></span></li>
+              <li><span>Brake, hold to reverse</span><span><kbd>S</kbd> / <kbd>↓</kbd></span></li>
+              <li><span>Steer</span><span><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd></span></li>
+              <li><span>Handbrake</span><span><kbd>Space</kbd></span></li>
+              <li><span>Horn (hold)</span><span><kbd>H</kbd></span></li>
+              <li><span>Cockpit / chase view</span><span><kbd>V</kbd></span></li>
+              <li><span>End drive</span><span><kbd>G</kbd></span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="help-foot">
+          <p><span class="help-dot"></span><strong>Click or tap</strong> the bronze-lit start button, mode dial, hazard and light switches in the cabin. The deck below mirrors every control for keyboard and touch. <kbd>Esc</kbd> closes this card.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="aboutModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle" hidden>
+      <div class="modal-backdrop" data-action="closeModal"></div>
+      <div class="modal-card about-card">
+        <button class="modal-close" data-action="closeModal" aria-label="Close about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="eyebrow"><span class="eyebrow-line"></span>Vesper Automobili · Torino</div>
+        <h2 id="aboutTitle">A grand tourer, reduced to what matters.</h2>
+        <p class="about-lede">Vesper GT began with a single line: one calm shoulder that runs from the nose, over the front wing, through the door and into the rear haunch. Everything else follows from it. The V light blade is drawn in one stroke. The glass canopy barely lands. The cabin asks for nothing you do not need, and hides everything you do not see. Ninety-nine cars, built to cover ground without raising their voice.</p>
+        <div class="about-specs">
+          <div><span>Layout</span><strong>Dual-motor AWD · 2+2</strong></div>
+          <div><span>Power / torque</span><strong>640 kW · 1,180 Nm</strong></div>
+          <div><span>0–100 / 0–200 km/h</span><strong>2.9 s · 8.4 s</strong></div>
+          <div><span>Top speed</span><strong>320 km/h</strong></div>
+          <div><span>Battery / range</span><strong>108 kWh · 640 km WLTP</strong></div>
+          <div><span>Charging</span><strong>800 V · 10–80% in 16 min</strong></div>
+          <div><span>Dimensions</span><strong>4,800 × 1,980 × 1,305 mm</strong></div>
+          <div><span>Wheelbase / weight</span><strong>2,960 mm · 2,145 kg</strong></div>
+          <div><span>Wheels</span><strong>22″ Turbina forged · 255 / 305</strong></div>
+          <div><span>Chassis</span><strong>Rear steer ±3.5° · air suspension</strong></div>
+          <div><span>Brakes</span><strong>Carbon-ceramic · 410 / 390 mm</strong></div>
+          <div><span>From</span><strong>€245,000 · 99 cars</strong></div>
+        </div>
+        <div class="about-credits">
+          <div class="credits-head"><span class="eyebrow-line"></span><h3>Designed by a sixteen-agent studio</h3><span class="credits-meta">Local DeepSeek V4.1 Flash · one session</span></div>
+          <ol class="roster">
+            <li><span>01</span><div><strong>Brand &amp; copy</strong><em>Tagline, paint names, microcopy, mode characters.</em></div></li>
+            <li><span>02</span><div><strong>Exterior design</strong><em>Stance, Horizon line, fascia, rear, shut lines.</em></div></li>
+            <li><span>03</span><div><strong>Lighting, wheels &amp; brakes</strong><em>V blade, horizon bar, Turbina 22, carbon-ceramic.</em></div></li>
+            <li><span>04</span><div><strong>Interior architecture</strong><em>Eye point, wheel, displays, console switchgear.</em></div></li>
+            <li><span>05</span><div><strong>Cockpit UI</strong><em>Cluster, map, media, climate and vehicle screens.</em></div></li>
+            <li><span>06</span><div><strong>Colour, materials &amp; finishes</strong><em>Paints, Sabbia leather, walnut, bronze, ambient modes.</em></div></li>
+            <li><span>07</span><div><strong>Showroom &amp; drive world</strong><em>Dark gallery, halo portal, blue-hour coastal route.</em></div></li>
+            <li><span>08</span><div><strong>Interaction &amp; camera</strong><em>State flow, step-inside path, drag-look, chase view.</em></div></li>
+            <li><span>09</span><div><strong>Vehicle dynamics</strong><em>Substepped driving model, modes, reverse, steering.</em></div></li>
+            <li><span>10</span><div><strong>Sound design</strong><em>Synthesised motor, road, wind, chimes and horn.</em></div></li>
+            <li><span>11</span><div><strong>Real-time rendering</strong><em>Clearcoat paint, PMREM studio, floor reflections.</em></div></li>
+            <li><span>12</span><div><strong>Accessibility &amp; QA planning</strong><em>Keyboard path, reduced motion, acceptance checks.</em></div></li>
+            <li><span>13</span><div><strong>QA &amp; interaction testing</strong><em>Automated browser checks across every state.</em></div></li>
+            <li><span>14</span><div><strong>Visual review</strong><em>Proportion, lighting, contrast and cabin checks.</em></div></li>
+            <li><span>15</span><div><strong>Performance &amp; code review</strong><em>Frame budget, draw calls, error handling.</em></div></li>
+            <li><span>16</span><div><strong>UX, copy &amp; accessibility review</strong><em>Wording, keyboard flow, mobile layout.</em></div></li>
+          </ol>
+        </div>
+        <p class="about-disclaimer">A fictional concept car and a simulated driving experience. All figures, places, brands and in-car media are invented for this demonstration.</p>
+      </div>
+    </div>
+
+    <div id="webglError" class="webgl-error" hidden>
+      <div class="webgl-error-card">
+        <div class="eyebrow"><span class="eyebrow-line"></span>Vesper GT</div>
+        <h2>The 3D showroom could not start.</h2>
+        <p id="webglErrorText">Your browser or device does not seem to support WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration enabled.</p>
+        <button class="btn btn-primary" data-action="reload"><span>Try again</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="boot">
+    <div class="boot-inner">
+      <div class="boot-badge" aria-hidden="true">
+        <svg viewBox="0 0 256 256" fill="none"><circle cx="128" cy="128" r="112" stroke="currentColor" stroke-width="2"/><path d="M76 82 L128 176 L180 82" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 150 H220" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+      <div class="boot-word">VESPER</div>
+      <div class="boot-sub">Grand Tourer</div>
+      <div class="boot-line"><span id="boot-progress"></span></div>
+      <div class="boot-status" id="boot-status">Preparing the showroom</div>
+    </div>
+  </div>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>

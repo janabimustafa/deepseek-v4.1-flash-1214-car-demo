@@ -1,0 +1,67 @@
+import { chromium } from 'playwright-core';
+import { chromiumExecutable } from './browser.mjs';
+import path from 'node:path';
+const exe = chromiumExecutable();
+const browser = await chromium.launch({ executablePath: exe, headless: true, args: ['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-sandbox','--autoplay-policy=no-user-gesture-required'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+const logs=[]; page.on('console', m => { if(['error','warning'].includes(m.type())) logs.push(m.text()); }); page.on('pageerror', e => logs.push('PAGEERROR '+e.message));
+const results=[]; const check=(n,ok,x='')=>{results.push(ok);console.log((ok?'PASS':'FAIL')+' '+n+(x?' — '+x:''));};
+await page.goto('file://' + path.resolve('vesper-gt.html'), { waitUntil: 'load', timeout: 120000 });
+await page.waitForFunction(() => window.__vesperReady, { timeout: 120000 });
+await page.waitForTimeout(1700);
+// enter via hero CTA (tap)
+await page.locator('#hero [data-action="enter"]').tap();
+await page.waitForFunction(() => __vesper.S.phase === 'cockpit', { timeout: 30000 });
+await page.waitForTimeout(900);
+check('mobile enters cockpit', (await page.evaluate(() => __vesper.S.phase)) === 'cockpit');
+// tap mode Sport in deck (scroll it into view)
+const sport = page.locator('#deck [data-action="mode:Sport"]');
+await sport.scrollIntoViewIfNeeded(); await sport.tap(); await page.waitForTimeout(400);
+check('mobile deck mode tap', (await page.evaluate(() => __vesper.S.mode)) === 'Sport');
+// tap Drive
+const drive = page.locator('#deck [data-action="drive"]');
+await drive.scrollIntoViewIfNeeded(); await drive.tap();
+await page.waitForFunction(() => __vesper.S.phase === 'driving' && !__vesper.runtime.busy, { timeout: 20000 });
+await page.waitForTimeout(700);
+const padVisible = await page.locator('#drivePad').evaluate(el => { const b=el.getBoundingClientRect(); const s=getComputedStyle(el); return s.display !== 'none' && b.width > 100 && b.bottom <= innerHeight; });
+check('touch drive pad visible in driving', padVisible);
+const thr = page.locator('#drivePad [data-drive="throttle"]');
+await thr.dispatchEvent('pointerdown', { pointerId: 11, pointerType: 'touch', isPrimary: true, bubbles: true });
+await page.waitForTimeout(3200);
+const s1 = await page.evaluate(() => ({ speed:+__vesper.S.speedKmh.toFixed(1), z:+__vesper.phys.z.toFixed(2), held: __vesper.runtime ? undefined : 0 }));
+await thr.dispatchEvent('pointerup', { pointerId: 11, pointerType: 'touch', isPrimary: true, bubbles: true });
+check('touch throttle accelerates', s1.speed > 15 && s1.z < -0.7, JSON.stringify(s1));
+const left = page.locator('#drivePad [data-drive="left"]');
+await left.dispatchEvent('pointerdown', { pointerId: 12, pointerType: 'touch', isPrimary: true, bubbles: true });
+await page.waitForTimeout(1300);
+const s2 = await page.evaluate(() => ({ yaw:+__vesper.phys.yaw.toFixed(3), x:+__vesper.phys.x.toFixed(2), speed:+__vesper.S.speedKmh.toFixed(1) }));
+await left.dispatchEvent('pointerup', { pointerId: 12, pointerType: 'touch', isPrimary: true, bubbles: true });
+check('touch steer changes heading', s2.yaw > 0.01, JSON.stringify(s2));
+const brake = page.locator('#drivePad [data-drive="brake"]');
+await brake.dispatchEvent('pointerdown', { pointerId: 13, pointerType: 'touch', isPrimary: true, bubbles: true });
+await page.waitForTimeout(2200);
+const s3 = await page.evaluate(() => ({ speed:+__vesper.S.speedKmh.toFixed(1) }));
+await brake.dispatchEvent('pointerup', { pointerId: 13, pointerType: 'touch', isPrimary: true, bubbles: true });
+check('touch brake slows car', s3.speed < s2.speed - 3, JSON.stringify({before:s2.speed, after:s3.speed}));
+// Open help while driving via topbar, ensure modal fits
+await page.locator('#topbar [data-action="help"]').tap(); await page.waitForTimeout(500);
+const helpBox = await page.locator('#helpModal .modal-card').evaluate(el => { const b=el.getBoundingClientRect(); return {top:Math.round(b.top), bottom:Math.round(b.bottom), left:Math.round(b.left), right:Math.round(b.right), vh:innerHeight, vw:innerWidth}; });
+check('help modal fits mobile viewport', helpBox.top >= 0 && helpBox.bottom <= helpBox.vh && helpBox.left >= 0 && helpBox.right <= helpBox.vw, JSON.stringify(helpBox));
+await page.screenshot({ path: 'shots/v1-mobile-help.png', timeout: 60000 });
+await page.locator('#helpModal .modal-close').tap(); await page.waitForTimeout(500);
+// end drive, step out
+const end = page.locator('#deck [data-action="endDrive"]');
+await end.scrollIntoViewIfNeeded(); await end.tap();
+await page.waitForFunction(() => __vesper.S.phase === 'cockpit' && !__vesper.runtime.busy, { timeout: 20000 });
+await page.waitForTimeout(900);
+const exit = page.locator('#deck [data-action="exit"]');
+await exit.scrollIntoViewIfNeeded(); await exit.tap();
+await page.waitForFunction(() => __vesper.S.phase === 'showroom', { timeout: 30000 });
+await page.waitForTimeout(600);
+check('mobile returns to showroom', (await page.evaluate(() => __vesper.S.phase)) === 'showroom');
+check('no console errors', logs.length === 0, logs.slice(0,3).join(' | '));
+console.log('SUMMARY ' + results.filter(Boolean).length + '/' + results.length + ' passed');
+if (logs.length) console.log(logs.slice(0,8).join('\n'));
+await browser.close();
+process.exit(results.every(Boolean) ? 0 : 1);
